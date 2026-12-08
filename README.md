@@ -1,21 +1,23 @@
-# Central APOIO remota (kit de implantação)
+# APOIO | Login integrado ao gerenciamento remoto
 
-1. Crie um projeto Supabase. Em Authentication > Users, crie usuários com e-mail/senha.
-2. Execute `schema.sql` no SQL Editor do projeto. Em seguida execute o INSERT indicado ao final do SQL com o UUID real do usuário Analista.
-3. Publique `index.html` no GitHub Pages (ou hospede estaticamente). Abra a página, informe a Project URL e a chave pública anon/publishable e entre com o usuário criado.
-4. Selecione uma pasta (crie uma, se necessário), selecione arquivos e clique Upload. Um upload de mesmo nome na mesma pasta cria uma nova versão.
-5. Leitores podem consultar e baixar; Analistas podem criar pastas, carregar, fixar e enviar arquivos à lixeira lógica.
+Abra index.html e clique em **ANALISTA**. A tela apresenta Usuário (e-mail), Senha e LOGAR. Depois da autenticação real no Supabase, o sistema verifica `profiles.role = admin` antes de mostrar o painel de gerenciamento. Usuários sem essa permissão recebem Acesso negado. O botão Sair oculta o painel e encerra a sessão em memória.
 
-## Limites e cuidados
-- Este kit é independente: não substitui nem altera o index oficial que não foi disponibilizado.
-- Não há credenciais pré-configuradas. A chave pública é segura para o frontend apenas com RLS corretamente configurado. Nunca use service_role.
-- O upload usa a API de upload padrão do Supabase Storage, apropriada para arquivos pequenos. Para arquivos grandes (por exemplo 300 MB), implemente upload resumível TUS antes de usar em produção.
-- O histórico preserva versões no catálogo; não há interface específica de restauração nesta versão.
-- A lixeira é lógica; arquivos não são apagados fisicamente do Storage por esta interface.
-- A listagem está limitada aos 1000 registros mais recentes; para acervos maiores, implemente paginação no servidor.
-- Não existe visualização embutida nesta versão; o botão Baixar permite abrir no aplicativo do dispositivo.
-- A sessão é mantida somente em memória: ao recarregar, faça login novamente.
-- A chave pública e URL são informadas em cada acesso, sem armazenamento local.
-- Teste as permissões com uma conta Analista e uma conta Leitor antes de publicar para usuários.
-- Caso o upload termine mas o cadastro falhe, poderá existir objeto órfão no Storage; reconcilie pelo console administrativo.
-- Este pacote não foi testado contra um projeto Supabase real.
+## Gestão disponível após login
+- Criar pastas remotas, listar pastas, upload de arquivos, versões, fixar/desfixar, excluir logicamente, pesquisar e baixar.
+- As políticas RLS do schema.sql reforçam a permissão no servidor. Esconder botões não é mecanismo de segurança.
+- Configurar conexão está recolhido na tela de login. Preencha URL do projeto Supabase e chave pública anon/publishable. Não use service_role.
+
+## Configuração
+1. Crie projeto Supabase e usuários em Authentication > Users.
+2. Execute schema.sql no SQL Editor.
+3. Insira um perfil admin com o UUID do usuário usando o comando indicado no final do SQL.
+4. Publique index.html, apoio_local.html e apoio_nuvem.html juntos na raiz do GitHub Pages.
+5. Abra ANALISTA > Configurar conexão > Conectar; entre com e-mail/senha.
+
+## Atenção
+- A aba Área local (sem login) é um espaço separado, armazenado no IndexedDB e não protegido por login. Não coloque arquivos confidenciais nela. Os arquivos locais não migram automaticamente para a nuvem.
+- O gerenciamento remoto exige Supabase configurado e conectado; não existe senha admin/admin em código.
+- Upload padrão remoto ainda não suporta de forma robusta arquivos de ~300 MB; implemente TUS antes do uso com arquivos grandes.
+- O histórico de versões é preservado no catálogo, mas restauração, visualização remota e lixeira recuperável ainda precisam ser implementadas.
+- Esta versão é uma Central APOIO independente, sem alterações no index de outros dashboards.
+- Verificação realizada: sintaxe JavaScript e integridade do ZIP. Não foi feito teste contra Supabase real.
